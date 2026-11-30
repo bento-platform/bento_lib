@@ -125,7 +125,7 @@ Role = TranslatedLiteral(EN, FR)(
     ("Data Producer",             "Producteur de données"),
     # External interest-holders
     ("Partner",                   "Partenaire"),
-    ("Stakeholder",               "Partie prenante"),
+    ("Interest Holder",           "Détenteur d'intérêts"),
     ("Community Representative",  "Représentant communautaire"),
     ("Other",                     "Autre"),
 )
