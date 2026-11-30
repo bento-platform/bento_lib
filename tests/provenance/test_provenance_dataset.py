@@ -233,6 +233,24 @@ def test_interest_holder_organization_no_role_enforcement(dataset_minimal):
     DatasetModelBase.model_validate(ds_dict)  # no error — skips the roles check entirely
 
 
+def test_legacy_stakeholders_alias(dataset_minimal):
+    """The legacy 'stakeholders' key is accepted as an alias for 'interest_holders'."""
+    ds_dict = dataset_minimal.model_dump()
+    del ds_dict["identifier"]
+    ds_dict.pop("interest_holders", None)
+    ds_dict["stakeholders"] = [{"type": "person", "name": "Legacy Person", "roles": ["Partner"]}]
+
+    ds = DatasetModelBase.model_validate(ds_dict)
+    assert ds.interest_holders is not None
+    assert len(ds.interest_holders) == 1
+    assert ds.interest_holders[0].name == "Legacy Person"
+
+    # The legacy alias is still subject to the roles validator
+    ds_dict["stakeholders"] = [{"type": "person", "name": "No Role Person", "roles": []}]
+    with pytest.raises(ValidationError, match="at least one role"):
+        DatasetModelBase.model_validate(ds_dict)
+
+
 def test_publication_author_without_roles():
     """Publication authors may be Person instances with no roles."""
     pub = Publication(
