@@ -177,6 +177,10 @@ class BaseAuthMiddleware(ABC, MarkAuthzDoneMixin):
     ) -> EvaluationResultMatrix:
         if mark_authz_done:
             self.mark_authz_done(request)
+
+        if not self.enabled:
+            return self._create_allow_all_matrix(resources, permissions)
+
         return self._matrix_tuple_cast(
             self.authz_post(
                 request,
@@ -186,6 +190,14 @@ class BaseAuthMiddleware(ABC, MarkAuthzDoneMixin):
                 headers_getter=headers_getter,
             )["result"]
         )
+
+    @staticmethod
+    def _create_allow_all_matrix(
+        resources: Iterable[dict], permissions: Iterable[Permission]
+    ) -> EvaluationResultMatrix:
+        resource_list = tuple(resources)
+        permission_list = tuple(permissions)
+        return tuple((True,) * len(permission_list) for _ in resource_list)
 
     def evaluate_to_dict(
         self,
@@ -246,6 +258,10 @@ class BaseAuthMiddleware(ABC, MarkAuthzDoneMixin):
     ) -> EvaluationResultMatrix:
         if mark_authz_done:
             self.mark_authz_done(request)
+
+        if not self.enabled:
+            return self._create_allow_all_matrix(resources, permissions)
+
         return self._matrix_tuple_cast(
             (
                 await self.async_authz_post(
@@ -298,9 +314,6 @@ class BaseAuthMiddleware(ABC, MarkAuthzDoneMixin):
         set_authz_flag: bool = False,
         headers_getter: Callable[[Any], dict[str, str]] | None = None,
     ) -> None:
-        if not self.enabled:
-            return
-
         res = self.evaluate(
             request,
             [resource],
@@ -324,9 +337,6 @@ class BaseAuthMiddleware(ABC, MarkAuthzDoneMixin):
         set_authz_flag: bool = False,
         headers_getter: Callable[[Any], dict[str, str]] | None = None,
     ) -> None:
-        if not self.enabled:
-            return
-
         res = (
             await self.async_evaluate(
                 request,
