@@ -6,6 +6,7 @@ from typing import Any
 import aiohttp
 import requests
 
+from bento_lib._internal import internal_logger
 from bento_lib.config.pydantic import BentoBaseConfig
 from bento_lib.logging.types import StdOrBoundLogger
 
@@ -59,8 +60,13 @@ class BaseAuthMiddleware(ABC, MarkAuthzDoneMixin):
         self._debug: bool = debug_mode
         self._verify_ssl: bool = not debug_mode
 
-        self._enabled: bool = enabled
         self._logger: StdOrBoundLogger | None = logger
+
+        self._enabled: bool = enabled
+        if not self._enabled:
+            (self._logger or internal_logger).warning(
+                "Authorization middleware is disabled. It should not be disabled in production."
+            )
 
         self._drs_compat: bool = drs_compat
         self._sr_compat: bool = sr_compat
