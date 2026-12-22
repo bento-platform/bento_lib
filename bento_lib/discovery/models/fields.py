@@ -75,6 +75,9 @@ class BaseFieldDefinition(BaseModel, NoAdditionalProperties):
     description: str = Field(..., title="Description", description="Field description")
     datatype: Literal["string", "number", "date", "ontology-class"] = DataTypeField
 
+    # Tags: an arbitrary set of strings used to group fields for the purposes of censorship.
+    tags: frozenset[str] = Field(default=frozenset())
+
     # Somewhat of a display control; doesn't provide any "bool" level because we don't generally have boolean charts.
     # Controls whether the field will be available for charts/search in a given scope context; useful for specific types
     # of data (e.g., geolocation data) which may be too sensitive to show publically even in a censored manner.
@@ -103,17 +106,22 @@ class BaseFieldDefinition(BaseModel, NoAdditionalProperties):
 
     # Validators -------------------------------------------------------------------------------------------------------
 
-    # noinspection PyNestedDecorators
     @field_validator("mapping", mode="after")
     @classmethod
     def valid_mapping(cls, value: str) -> str:
         return _validate_mapping(value)
 
-    # noinspection PyNestedDecorators
     @field_validator("mapping_for_search_filter", mode="after")
     @classmethod
     def valid_mapping_for_search_filter(cls, value: str | None) -> str | None:
         return _validate_mapping(value) if value is not None else None
+
+    @field_validator("tags", mode="after")
+    @classmethod
+    def valid_tags(cls, value: frozenset[str]) -> frozenset[str]:
+        if "" in value:
+            raise ValueError("field tags cannot contain blank string")
+        return value
 
     # Methods ----------------------------------------------------------------------------------------------------------
 
