@@ -1,8 +1,4 @@
-.idea/$CACHE_FILE$
-.idea/dataSources*
-.idea/misc.xml
-.idea/rSettings.xml
-.idea/workspace.xml
+.idea/
 .coverage
 coverage.xml
 .pytest_cache
