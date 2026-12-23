@@ -37,6 +37,7 @@ class DiscoveryConfigRules(BaseModel, NoAdditionalProperties):
     )
     count_threshold: int = Field(
         ...,
+        ge=0,
         title="Count threshold",
         description=(
             "If a user has count access and a count is less than or equal to this threshold, it will be censored to 0. "
@@ -45,6 +46,7 @@ class DiscoveryConfigRules(BaseModel, NoAdditionalProperties):
     )
     max_query_parameters: int = Field(
         ...,
+        ge=0,
         title="Maximum query parameters",
         description=(
             "If a user has count access, this sets the maximum number of query parameters they can specify when "

@@ -136,6 +136,8 @@ def _variants(
         raise TypeError(f"Unsupported type in data dictionary: {annotation!r}")
     if origin is dict:
         return _variants(get_args(annotation)[1], "MAP OF", constraints, translated)
+    if origin is set or origin is frozenset:
+        return _variants(get_args(annotation)[0], "SET OF", constraints, translated)
     if annotation is type(None):
         return []
     if isinstance(annotation, TypeVar):  # unparametrized generic model: pydantic validates against the bound
